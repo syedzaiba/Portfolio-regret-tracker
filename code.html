@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio Regret Tracker</title>
+    <style>
+        /* Basic page styling */
+        
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9f9f9;
+            margin: 0;
+            padding: 2rem;
+            color: #333;
+        }
+        /* Card container */
+        
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        }
+        
+        h1,
+        h2 {
+            text-align: center;
+            margin: 0 0 1rem 0;
+        }
+        /* Form layout */
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        input,
+        select,
+        button {
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #d0d7de;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: #007bff;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        /* Each project item */
+        
+        .project-item {
+            position: relative;
+            border-left: 5px solid #eee;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+            background: #f6f8fa;
+            border-radius: 6px;
+        }
+        
+        .status-bar {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        /* Delete button inside each project */
+        
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            color: #ff4d4f;
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        
+        .delete-btn:hover {
+            color: #d10;
+        }
+        /* Regret section */
+        
+        #regretSection {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        
+        #roastMsg {
+            margin-top: 0.5rem;
+            color: #444;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>💼 Portfolio Regret Tracker</h1>
+
+        <!-- Form: add project title + status -->
+        <form id="projectForm">
+            <input id="projectTitle" type="text" placeholder="Project Title" required />
+            <select id="projectStatus">
+        <option value="idea">💡 Idea Only</option>
+        <option value="figma">🎨 Still in Figma</option>
+        <option value="started">🔧 Half Done</option>
+        <option value="broken">💥 Broken Login</option>
+        <option value="done">✅ Finished</option>
+      </select>
+            <button type="submit">Add Project</button>
+        </form>
+
+        <!-- Where project list will appear -->
+        <div id="projectsList"></div>
+
+        <!-- Regret percentage + roast message -->
+        <div id="regretSection">
+            <h2>📉 Regret Percentage: <span id="regretPercent">0%</span></h2>
+            <p id="roastMsg">Start adding projects 😬</p>
+        </div>
+    </div>
+
+    <script>
+        // ---------- Elements ----------
+        const form = document.getElementById('projectForm');
+        const titleInput = document.getElementById('projectTitle');
+        const statusSelect = document.getElementById('projectStatus');
+        const projectsList = document.getElementById('projectsList');
+        const regretPercent = document.getElementById('regretPercent');
+        const roastMsg = document.getElementById('roastMsg');
+
+        // ---------- Data (load from localStorage or start empty) ----------
+        // 'projects' is an array of objects: { title: string, status: string }
+        let projects = JSON.parse(localStorage.getItem('projects')) || [];
+
+        // ---------- Roast messages mapped to thresholds ----------
+        // Each entry: [thresholdPercent, message]
+        const roastMessages = [
+            [80, "Your project is basically a graveyard 💀"],
+            [50, "You start more than you finish 😭"],
+            [20, "Okay-ish. But can do better 💅"],
+            [0, "Respect. You’re actually shipping 🚀"]
+        ];
+
+        // ---------- Helper: convert status code to friendly label ----------
+        function statusLabel(status) {
+            switch (status) {
+                case 'idea':
+                    return '💡 Idea Only';
+                case 'figma':
+                    return '🎨 Still in Figma';
+                case 'started':
+                    return '🔧 Half Done';
+                case 'broken':
+                    return '💥 Broken Login';
+                case 'done':
+                    return '✅ Finished';
+                default:
+                    return status;
+            }
+        }
+
+        // ---------- Delete a project by index ----------
+        function deleteProject(index) {
+            // Remove one element at position index
+            projects.splice(index, 1);
+            // Save updated array to localStorage
+            localStorage.setItem('projects', JSON.stringify(projects));
+            // Re-render UI
+            renderProjects();
+        }
+
+        // ---------- Render the project list + regret score + roast ----------
+        function renderProjects() {
+            // Clear previous list
+            projectsList.innerHTML = '';
+
+            // Total and unfinished counters
+            const total = projects.length;
+            let unfinished = 0;
+
+            // Create UI element for each project
+            projects.forEach((p, index) => {
+                if (p.status !== 'done') unfinished++;
+
+                // Create container div
+                const div = document.createElement('div');
+                div.className = 'project-item';
+
+                // Fill inner HTML with title, status and delete button
+                div.innerHTML = `
+          <strong>${escapeHtml(p.title)}</strong>
+          <button class="delete-btn" title="Delete" onclick="deleteProject(${index})">✖</button>
+          <div class="status-bar">Status: ${statusLabel(p.status)}</div>
+        `;
+
+                // Append to list
+                projectsList.appendChild(div);
+            });
+
+            // Calculate regret percentage (rounded)
+            const regret = total ? Math.round((unfinished / total) * 100) : 0;
+            regretPercent.textContent = regret + '%';
+
+            // Choose roast message based on thresholds
+            for (let [threshold, msg] of roastMessages) {
+                if (regret >= threshold) {
+                    roastMsg.textContent = msg;
+                    break;
+                }
+            }
+        }
+
+        // ---------- Utility: simple HTML escape to avoid injection ----------
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // ---------- Form submit handler: add new project ----------
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // prevent page reload
+
+            // Build new project object
+            const newProject = {
+                title: titleInput.value.trim(),
+                status: statusSelect.value
+            };
+
+            // Do not add empty title
+            if (!newProject.title) return;
+
+            // Add to projects array
+            projects.push(newProject);
+
+            // Save to localStorage
+            localStorage.setItem('projects', JSON.stringify(projects));
+
+            // Clear title input for next project
+            titleInput.value = '';
+
+            // Re-render UI with new data
+            renderProjects();
+        });
+
+        // Initial render when page loads
+        renderProjects();
+    </script>
+</body>
+
+</html>
