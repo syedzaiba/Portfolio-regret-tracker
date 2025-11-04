@@ -14,7 +14,7 @@ Personal impact (stress, lost opportunities, or wasted effort)
 
 This transforms regret — usually an abstract feeling — into measurable data, enabling better awareness and decision-making.
 
-📌 Context
+Context
 
 We often juggle multiple projects, from academics and work tasks to personal goals and side hustles. Many of these projects remain unfinished, piling up as silent stressors. While traditional trackers tell us “what’s pending,” they don’t reflect the emotional cost of incompletion.
 
